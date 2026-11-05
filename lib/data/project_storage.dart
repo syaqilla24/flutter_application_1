@@ -94,7 +94,6 @@ class ProjectStorage {
       );
     }).toList();
   }
-
   /// Selesaikan project berjalan: pindah ke riwayat beserta datanya.
   static Future<void> selesaikan() async {
     final prefs = await SharedPreferences.getInstance();
