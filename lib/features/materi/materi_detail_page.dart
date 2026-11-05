@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../data/materi_storage.dart';
+import '../../data/quiz_data.dart';
 import '../../models/materi.dart';
+import '../../models/soal.dart';
 import '../../shared/widgets/surface_card.dart';
+import '../quiz/quiz_page.dart';
 
 /// Halaman 4.1.3: Detail Materi.
 class MateriDetailPage extends StatefulWidget {
@@ -17,6 +20,7 @@ class MateriDetailPage extends StatefulWidget {
 
 class _MateriDetailPageState extends State<MateriDetailPage> {
   late int _status = widget.materi.status;
+  int? _skor;
 
   @override
   void initState() {
@@ -26,8 +30,16 @@ class _MateriDetailPageState extends State<MateriDetailPage> {
       _status = statusSedang;
       MateriStorage.setStatusMateri(widget.materi.id, statusSedang);
     }
+    _muatSkor();
   }
 
+  Future<void> _muatSkor() async {
+    final skor = await MateriStorage.getSkor(widget.materi.id);
+    if (!mounted) return;
+    setState(() => _skor = skor);
+  }
+
+  // Dipakai materi yang quiz-nya belum dibuat.
   Future<void> _selesaikan() async {
     await MateriStorage.setStatusMateri(widget.materi.id, statusSelesai);
     if (!mounted) return;
@@ -36,6 +48,35 @@ class _MateriDetailPageState extends State<MateriDetailPage> {
     });
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Materi ditandai selesai')),
+    );
+  }
+
+  /// Dipanggil setiap quiz materi selesai dikerjakan.
+  Future<void> _catatSkor(int skor) async {
+    final id = widget.materi.id;
+    await MateriStorage.simpanSkor(id, skor);
+    if (skor >= nilaiLulusMateri) {
+      await MateriStorage.setStatusMateri(id, statusSelesai);
+    }
+    final terbaik = await MateriStorage.getSkor(id);
+    if (!mounted) return;
+    setState(() {
+      _skor = terbaik;
+      if (skor >= nilaiLulusMateri) _status = statusSelesai;
+    });
+  }
+
+  Future<void> _kerjakanQuiz(List<Soal> soal) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => QuizPage(
+          judul: 'Quiz Materi',
+          soal: soal,
+          nilaiLulus: nilaiLulusMateri,
+          onSelesai: _catatSkor,
+        ),
+      ),
     );
   }
 
@@ -80,6 +121,7 @@ class _MateriDetailPageState extends State<MateriDetailPage> {
   Widget build(BuildContext context) {
     final materi = widget.materi;
     final selesai = _status == statusSelesai;
+    final soalQuiz = bankSoalMateri[materi.id];
 
     return Scaffold(
       appBar: AppBar(
@@ -105,17 +147,49 @@ class _MateriDetailPageState extends State<MateriDetailPage> {
               fontWeight: FontWeight.w600,
             ),
           ),
+          if (_skor != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              'Skor quiz terbaik: $_skor',
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
           ..._isiMateri(materi),
-          const SizedBox(height: 24),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.ink,
-              padding: const EdgeInsets.symmetric(vertical: 14),
+          const SizedBox(height: 8),
+          if (soalQuiz == null)
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.ink,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              onPressed: selesai ? null : _selesaikan,
+              child: Text(selesai ? 'Materi sudah selesai' : 'Tandai Selesai'),
+            )
+          else ...[
+            SurfaceCard(
+              child: Text(
+                'Quiz materi ini berisi ${soalQuiz.length} soal. '
+                'Kamu perlu nilai minimal $nilaiLulusMateri untuk '
+                'menyelesaikan materi.',
+                style: const TextStyle(color: AppColors.muted, height: 1.4),
+              ),
             ),
-            onPressed: selesai ? null : _selesaikan,
-            child: Text(selesai ? 'Materi sudah selesai' : 'Tandai Selesai'),
-          ),
+            const SizedBox(height: 12),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.ink,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              onPressed: () => _kerjakanQuiz(soalQuiz),
+              child: Text(
+                selesai ? 'Ulangi Quiz Materi' : 'Kerjakan Quiz Materi',
+              ),
+            ),
+          ],
         ],
       ),
     );
