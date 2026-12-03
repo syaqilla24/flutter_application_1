@@ -19,12 +19,16 @@ class QuizPage extends StatefulWidget {
   /// Dipanggil sekali setiap quiz selesai dikerjakan, dengan skor 0 sampai 100.
   final Future<void> Function(int skor)? onSelesai;
 
+  /// Opsional: menyusun ulang daftar soal saat quiz diulang (untuk Quiz Final).
+  final List<Soal> Function()? soalBaru;
+
   const QuizPage({
     super.key,
     required this.judul,
     required this.soal,
     required this.nilaiLulus,
     this.onSelesai,
+    this.soalBaru,
   });
 
   @override
@@ -39,8 +43,8 @@ class _QuizPageState extends State<QuizPage> {
   final List<int> _jawaban = [];
 
   /// Acak urutan soal, lalu acak urutan pilihan di tiap soal.
-  List<Soal> _siapkan() {
-    final daftar = List.of(widget.soal)..shuffle(_acak);
+  List<Soal> _siapkan([List<Soal>? baru]) {
+    final daftar = List.of(baru ?? widget.soal)..shuffle(_acak);
     return [for (final s in daftar) _acakPilihan(s)];
   }
 
@@ -91,7 +95,7 @@ class _QuizPageState extends State<QuizPage> {
 
     if (ulangi == true) {
       setState(() {
-        _soal = _siapkan();
+        _soal = _siapkan(widget.soalBaru?.call());
         _nomor = 0;
         _pilihan = null;
         _jawaban.clear();

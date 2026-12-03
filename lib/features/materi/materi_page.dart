@@ -6,6 +6,7 @@ import '../../shared/widgets/async_body.dart';
 import '../../shared/widgets/page_title.dart';
 import 'materi_detail_page.dart';
 import 'widgets/materi_list_item.dart';
+import 'widgets/quiz_final_card.dart';
 
 /// Halaman 4.1.2: Daftar Materi.
 class MateriPage extends StatefulWidget {
@@ -43,6 +44,8 @@ class _MateriPageState extends State<MateriPage> {
             MateriListItem(materi: materi, onTap: () => _buka(materi)),
             const SizedBox(height: 12),
           ],
+          const SizedBox(height: 8),
+          QuizFinalCard(daftarMateri: daftarMateri),
         ],
       ),
     );
