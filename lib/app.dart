@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/shell/main_shell.dart';
+import 'features/splash/splash_page.dart';
 
 class BriefUpApp extends StatelessWidget {
   const BriefUpApp({super.key});
@@ -12,7 +13,7 @@ class BriefUpApp extends StatelessWidget {
       title: 'BriefUp',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const MainShell(),
+      home: const SplashPage(next: MainShell()),
     );
   }
 }
