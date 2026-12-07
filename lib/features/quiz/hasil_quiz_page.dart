@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../models/soal.dart';
+import '../../shared/widgets/karakter.dart';
 import '../../shared/widgets/section_title.dart';
+import '../../shared/widgets/status_chip.dart';
 import '../../shared/widgets/surface_card.dart';
 
 /// Halaman 4.1.12 — Hasil Quiz.
@@ -34,65 +37,97 @@ class HasilQuizPage extends StatelessWidget {
     final lulus = skor >= nilaiLulus;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.paper,
-        title: const Text('Hasil Quiz'),
-      ),
+      appBar: AppBar(title: const Text('Hasil Quiz')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
           Text(
             judul,
             style: const TextStyle(
+              fontFamily: AppTheme.fontJudul,
               fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppColors.ink,
+              fontWeight: FontWeight.w600,
+              color: AppColors.muted,
             ),
           ),
           const SizedBox(height: 12),
-          SurfaceCard(
-            child: Column(
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 20, 8, 0),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(26),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: lulus
+                    ? const [Color(0xFF5B3BC4), Color(0xFF7D5BE6)]
+                    : const [Color(0xFF6F6A8F), Color(0xFF8C86AE)],
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                const Text(
-                  'Skor akhir',
-                  style: TextStyle(color: AppColors.muted),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '$skor',
-                  style: const TextStyle(
-                    fontSize: 56,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Skor akhir',
+                          style: TextStyle(color: Color(0xCCFFFFFF)),
+                        ),
+                        Text(
+                          '$skor',
+                          style: const TextStyle(
+                            fontFamily: AppTheme.fontJudul,
+                            fontSize: 64,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                            height: 1.1,
+                          ),
+                        ),
+                        Text(
+                          '$benar dari ${soal.length} soal benar',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        lulus
+                            ? const StatusChip.sukses(
+                                'Lulus',
+                                icon: Icons.check_circle,
+                              )
+                            : const StatusChip(
+                                'Belum lulus',
+                                icon: Icons.refresh,
+                                warna: AppColors.danger,
+                                latar: Colors.white,
+                              ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '$benar dari ${soal.length} soal benar',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.muted,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  lulus ? 'Lulus' : 'Belum lulus',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: lulus ? AppColors.success : Colors.redAccent,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  lulus
-                      ? 'Nilai minimal $nilaiLulus tercapai.'
-                      : 'Nilai minimal $nilaiLulus. Pelajari lagi materinya, '
-                          'lalu coba kembali.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.muted),
-                ),
+                Karakter(lulus ? Ekspresi.senang : Ekspresi.berpikir, tinggi: 130),
               ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          SurfaceCard(
+            color: lulus ? AppColors.successBg : AppColors.kuningMuda,
+            borderColor: lulus ? AppColors.success : AppColors.kuningBorder,
+            bayangan: false,
+            child: Text(
+              lulus
+                  ? 'Nilai minimal $nilaiLulus tercapai. Kerja bagus!'
+                  : 'Nilai minimal $nilaiLulus. Pelajari lagi materinya, lalu '
+                      'coba kembali.',
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                color: AppColors.ink,
+                height: 1.4,
+              ),
             ),
           ),
           const SectionTitle('Ringkasan jawaban'),
@@ -106,7 +141,6 @@ class HasilQuizPage extends StatelessWidget {
           ],
           const SizedBox(height: 12),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.ink),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Ulangi Quiz'),
           ),
@@ -140,9 +174,18 @@ class _RingkasanSoal extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            benar ? Icons.check_circle : Icons.cancel,
-            color: benar ? AppColors.success : Colors.redAccent,
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: benar ? AppColors.successBg : AppColors.dangerBg,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              benar ? Icons.check : Icons.close,
+              size: 18,
+              color: benar ? AppColors.successDark : AppColors.danger,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -167,16 +210,24 @@ class _RingkasanSoal extends StatelessWidget {
                   Text(
                     'Jawaban benar: ${soal.pilihan[soal.jawaban]}',
                     style: const TextStyle(
-                      color: AppColors.success,
+                      color: AppColors.successDark,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
                 if (soal.pembahasan.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Text(
-                    'Pembahasan: ${soal.pembahasan}',
-                    style: const TextStyle(height: 1.4),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.tint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      'Pembahasan: ${soal.pembahasan}',
+                      style: const TextStyle(height: 1.4),
+                    ),
                   ),
                 ],
               ],

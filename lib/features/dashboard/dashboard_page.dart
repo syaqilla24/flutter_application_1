@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_theme.dart';
 import '../../data/materi_storage.dart';
 import '../../data/project_storage.dart';
 import '../../models/materi.dart';
 import '../../models/project.dart';
 import '../../shared/widgets/async_body.dart';
+import '../../shared/widgets/karakter.dart';
 import '../../shared/widgets/placeholder_page.dart';
 import '../../shared/widgets/section_title.dart';
 import '../../shared/widgets/surface_card.dart';
@@ -23,7 +25,11 @@ import 'widgets/project_terakhir_card.dart';
 
 /// Halaman 4.1.2: Dashboard Siswa.
 class DashboardPage extends StatefulWidget {
-  const DashboardPage({super.key});
+  /// Dipanggil untuk pindah tab (0 Dashboard, 1 Materi, 2 Brief, 3 Riwayat,
+  /// 4 Progress). Diisi oleh MainShell.
+  final ValueChanged<int>? onGantiTab;
+
+  const DashboardPage({super.key, this.onGantiTab});
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -107,14 +113,27 @@ class _DashboardPageState extends State<DashboardPage> {
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
           children: [
             const Text(
-              'Dashboard',
+              'Halo, calon desainer!',
               style: TextStyle(
-                fontSize: 28,
+                fontFamily: AppTheme.fontJudul,
+                fontSize: 27,
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 4),
+            const Text(
+              'Yuk lanjutkan belajarmu hari ini.',
+              style: TextStyle(color: AppColors.muted),
+            ),
+            const SizedBox(height: 18),
+            LanjutMateriCard(
+              materi: materiLanjut,
+              nomor: daftarMateri.indexOf(materiLanjut) + 1,
+              semuaSelesai: daftarMateri.every((m) => m.selesai),
+              onTap: () => _bukaMateri(materiLanjut),
+            ),
+            const SizedBox(height: 16),
             ProgressCard(
               materi: daftarMateri,
               onTap: _bukaProgress,
@@ -128,11 +147,42 @@ class _DashboardPageState extends State<DashboardPage> {
                 }
                 final project = snapshot.data;
                 if (project == null) {
-                  return const SurfaceCard(
-                    child: Text(
-                      'Belum ada project berjalan. '
-                      'Pilih brief di tab Brief untuk memulai.',
-                      style: TextStyle(color: AppColors.muted),
+                  return SurfaceCard(
+                    child: Row(
+                      children: [
+                        const Karakter(Ekspresi.berpikir, tinggi: 78),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Belum ada project berjalan',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              const Text(
+                                'Pilih sebuah brief untuk memulai project pertamamu.',
+                                style: TextStyle(
+                                  color: AppColors.muted,
+                                  height: 1.4,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              FilledButton(
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size(0, 40),
+                                ),
+                                onPressed: () => widget.onGantiTab?.call(2),
+                                child: const Text('Pilih Brief'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 }
@@ -164,11 +214,6 @@ class _DashboardPageState extends State<DashboardPage> {
                   onTap: () => _bukaProject(terakhir, dataTerakhir),
                 );
               },
-            ),
-            const SizedBox(height: 16),
-            LanjutMateriCard(
-              materi: materiLanjut,
-              onTap: () => _bukaMateri(materiLanjut),
             ),
           ],
         );

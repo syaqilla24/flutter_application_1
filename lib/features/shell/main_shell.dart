@@ -17,13 +17,15 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _index = 0;
 
-  static const _pages = <Widget>[
-    DashboardPage(),
-    MateriPage(),
-    BriefPage(),
-    RiwayatPage(),
-    ProgressPage(),
-  ];
+  void _gantiTab(int i) => setState(() => _index = i);
+
+  List<Widget> get _pages => [
+        DashboardPage(onGantiTab: _gantiTab),
+        const MateriPage(),
+        const BriefPage(),
+        const RiwayatPage(),
+        const ProgressPage(),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +33,7 @@ class _MainShellState extends State<MainShell> {
       body: SafeArea(child: _pages[_index]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: _gantiTab,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.dashboard_outlined),

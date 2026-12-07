@@ -16,10 +16,12 @@ class TahapBar extends StatelessWidget {
         for (var i = 0; i < tahapProject.length; i++) ...[
           Expanded(
             child: Container(
-              height: 6,
+              height: 8,
               decoration: BoxDecoration(
-                color: i <= tahap ? AppColors.ink : AppColors.line,
-                borderRadius: BorderRadius.circular(3),
+                color: i < tahap
+                    ? AppColors.primary
+                    : (i == tahap ? AppColors.accent : AppColors.line),
+                borderRadius: BorderRadius.circular(4),
               ),
             ),
           ),

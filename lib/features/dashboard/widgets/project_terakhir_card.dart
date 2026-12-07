@@ -16,40 +16,47 @@ class ProjectTerakhirCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
+    return SurfaceCard(
       onTap: onTap,
-      child: SurfaceCard(
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    project.judul,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    project.selesai
-                        ? 'Selesai, tersimpan di riwayat'
-                        : 'Belum selesai',
-                    style: const TextStyle(color: AppColors.muted),
-                  ),
-                ],
-              ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: project.selesai ? AppColors.successBg : AppColors.tint,
+              borderRadius: BorderRadius.circular(14),
             ),
-            Icon(
+            child: Icon(
               project.selesai ? Icons.check_circle : Icons.timelapse,
-              color: project.selesai ? AppColors.success : AppColors.muted,
+              color: project.selesai ? AppColors.successDark : AppColors.muted,
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  project.judul,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  project.selesai
+                      ? 'Selesai, tersimpan di riwayat'
+                      : 'Belum selesai',
+                  style: const TextStyle(color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right, color: AppColors.muted),
+        ],
       ),
     );
   }

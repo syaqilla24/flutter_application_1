@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/soal.dart';
+import '../../shared/widgets/karakter.dart';
+import '../../shared/widgets/status_chip.dart';
 import '../../shared/widgets/surface_card.dart';
 import 'hasil_quiz_page.dart';
 
@@ -110,73 +112,125 @@ class _QuizPageState extends State<QuizPage> {
     final soal = _soal[_nomor];
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.paper,
-        title: Text(widget.judul),
-      ),
+      appBar: AppBar(title: Text(widget.judul)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
-          Text(
-            'Soal ${_nomor + 1} dari ${_soal.length}',
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-              color: AppColors.muted,
-            ),
+          Row(
+            children: [
+              StatusChip(
+                'Soal ${_nomor + 1} dari ${_soal.length}',
+                icon: Icons.edit_note,
+              ),
+              const Spacer(),
+              const Karakter(Ekspresi.berpikir, tinggi: 52),
+            ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
               value: (_nomor + 1) / _soal.length,
-              minHeight: 8,
-              backgroundColor: AppColors.line,
-              color: AppColors.ink,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            soal.pertanyaan,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppColors.ink,
-              height: 1.45,
+              minHeight: 10,
+              backgroundColor: AppColors.tintBorder,
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 20),
-          for (var i = 0; i < soal.pilihan.length; i++) ...[
-            InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => setState(() => _pilihan = i),
-              child: SurfaceCard(
-                color: _pilihan == i ? AppColors.tint : Colors.white,
-                borderColor: _pilihan == i ? AppColors.ink : AppColors.line,
-                child: Row(
-                  children: [
-                    Icon(
-                      _pilihan == i
-                          ? Icons.radio_button_checked
-                          : Icons.radio_button_unchecked,
-                      color: _pilihan == i ? AppColors.ink : AppColors.muted,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(soal.pilihan[i])),
-                  ],
-                ),
+          SurfaceCard(
+            child: Text(
+              soal.pertanyaan,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+                height: 1.45,
               ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          for (var i = 0; i < soal.pilihan.length; i++) ...[
+            _OpsiJawaban(
+              huruf: String.fromCharCode(65 + i),
+              teks: soal.pilihan[i],
+              dipilih: _pilihan == i,
+              onTap: () => setState(() => _pilihan = i),
             ),
             const SizedBox(height: 12),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.ink),
             onPressed: _pilihan == null ? null : _lanjut,
             child: Text(
               _soalTerakhir ? 'Jawab & Lihat Hasil' : 'Jawab & Lanjut',
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _OpsiJawaban extends StatelessWidget {
+  final String huruf;
+  final String teks;
+  final bool dipilih;
+  final VoidCallback onTap;
+
+  const _OpsiJawaban({
+    required this.huruf,
+    required this.teks,
+    required this.dipilih,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: dipilih ? AppColors.tint : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: dipilih ? AppColors.primary : AppColors.line,
+            width: 2,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: dipilih ? AppColors.primary : AppColors.tint,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                huruf,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: dipilih ? Colors.white : AppColors.primaryDark,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                teks,
+                style: TextStyle(
+                  height: 1.4,
+                  color: AppColors.ink,
+                  fontWeight: dipilih ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
