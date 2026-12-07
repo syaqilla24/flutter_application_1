@@ -31,7 +31,7 @@ class CekCepatPage extends StatefulWidget {
 
 class _CekCepatPageState extends State<CekCepatPage> {
   final _acak = Random();
-  late List<CekSoal> _antrian = _siapkan();
+  late final List<CekSoal> _antrian = _siapkan();
   late final int _total = widget.soal.length;
   int _benarCount = 0;
   int _salahCount = 0;

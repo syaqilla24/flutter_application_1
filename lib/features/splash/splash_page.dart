@@ -58,8 +58,8 @@ class _SplashPageState extends State<SplashPage>
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 500),
-        pageBuilder: (_, __, ___) => widget.next,
-        transitionsBuilder: (_, animasi, __, child) =>
+        pageBuilder: (_, _, _) => widget.next,
+        transitionsBuilder: (_, animasi, _, child) =>
             FadeTransition(opacity: animasi, child: child),
       ),
     );
